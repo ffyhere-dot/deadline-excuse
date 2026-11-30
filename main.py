@@ -34,6 +34,16 @@ def main() -> None:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text + "\n")
+
+    # Verify the entry actually landed intact: a truncated or corrupted
+    # write must fail loudly here, not silently hand the judge a wrong file.
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != text + "\n":
+        raise SystemExit(
+            f"verification failed: {path} does not contain the expected "
+            f"{len(text)}-character excuse"
+        )
     print(f"wrote {len(text)} characters to {path}")
 
 
